@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SUSHI VERSE — VARUN AMIN | The Art of Japanese Dining</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Anton, Inter, Noto Serif JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;500;600;700&family=Noto+Serif+JP:wght@300;400;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Anton', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            jp: ['"Noto Serif JP"', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --accent: #ff6a3d;
+      --accent-soft: rgba(255, 106, 61, 0.28);
+      --bg-center: #8f3216;
+      --bg-edge: #140805;
+      --bg-solid: #140805;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #0b0909;
+      color: #f7f4ef;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Subtle film grain */
+    .grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Dynamic Hero Radial Background */
+    .hero-bg {
+      background:
+        radial-gradient(circle at 54% 46%, var(--bg-center) 0%, var(--bg-edge) 70%),
+        var(--bg-solid);
+      transition: background 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .text-accent {
+      color: var(--accent);
+      transition: color 0.5s ease;
+    }
+
+    .bg-accent {
+      background-color: var(--accent);
+      transition: background-color 0.5s ease;
+    }
+
+    .border-accent {
+      border-color: var(--accent);
+      transition: border-color 0.5s ease;
+    }
+
+    /* Giant Display Watermark Word */
+    .watermark-word {
+      font-family: 'Anton', sans-serif;
+      letter-spacing: 0.03em;
+      line-height: 0.82;
+      color: rgba(255, 255, 255, 0.92);
+      text-shadow: 0 28px 90px rgba(0, 0, 0, 0.45);
+      transition: opacity 0.35s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .watermark-word.switching {
+      opacity: 0;
+      transform: translateY(32px) scale(0.95);
+    }
+
+    /* Plate shadows & smooth swaps */
+    .plate-drop {
+      filter: drop-shadow(0 38px 50px rgba(0, 0, 0, 0.78)) drop-shadow(0 12px 20px rgba(0, 0, 0, 0.55));
+    }
+
+    .plates-stage {
+      cursor: grab;
+      touch-action: pan-y;
+    }
+
+    .plates-stage:active {
+      cursor: grabbing;
+    }
+
+    .swap-fade {
+      transition: opacity 0.32s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .swap-fade.switching {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+
+    /* Floating garnish idle drift */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(8deg); }
+    }
+
+    .float-anim {
+      animation: floatSlow 5.5s ease-in-out infinite;
+    }
+
+    .float-anim-delay {
+      animation: floatSlow 6.8s ease-in-out infinite;
+      animation-delay: -2.2s;
+    }
+
+    /* Drawer & Modal */
+    .drawer-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .drawer-panel {
+      transform: translateX(100%);
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .drawer-backdrop.open .drawer-panel {
+      transform: translateX(0);
+    }
+
+    .modal-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-panel {
+      transform: translateY(18px) scale(0.97);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .modal-backdrop.open .modal-panel {
+      transform: translateY(0) scale(1);
+    }
+
+    /* Ring stage */
+    .ring-stage {
+      perspective: 1400px;
+      cursor: grab;
+      touch-action: pan-y;
+    }
+    .ring-stage:active {
+      cursor: grabbing;
+    }
+    .ring-item {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform-style: preserve-3d;
+      will-change: transform, opacity;
+      transition: filter 0.35s ease;
+    }
+    .ring-item:hover {
+      filter: brightness(1.12);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-white selection:text-black">
+
+  <!-- Film Grain Overlay -->
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- 1. TOP STICKY NAVIGATION BAR -->
+  <header class="fixed top-0 left-0 right-0 z-50 px-5 sm:px-8 lg:px-12 py-4 flex items-center justify-between bg-black/25 backdrop-blur-md border-b border-white/10">
+    <!-- Left: Logo + Wordmark + VARUN AMIN badge -->
+    <a href="#hero" class="flex items-center gap-3 group">
+      <div class="w-8 h-8 rounded-full bg-accent flex items-center justify-center shadow-lg shadow-black/40">
+        <svg viewBox="0 0 24 24" class="w-4 h-4 fill-white" aria-hidden="true">
+          <circle cx="12" cy="12" r="5" />
+          <circle cx="12" cy="12" r="9" fill="none" stroke="white" stroke-width="1.6" opacity="0.55" />
+        </svg>
+      </div>
+      <div class="flex flex-col leading-none">
+        <span class="text-xs sm:text-sm font-semibold tracking-[0.26em] uppercase text-white">SUSHI VERSE</span>
+        <span class="text-[9px] tracking-[0.28em] uppercase text-white/60 mt-1">VARUN AMIN</span>
+      </div>
+    </a>
+
+    <!-- Center: Navigation Links -->
+    <nav class="hidden md:flex items-center gap-8 text-[11px] font-medium tracking-[0.24em] uppercase text-white/75">
+      <a href="#hero" class="hover:text-white transition-colors">Menu</a>
+      <a href="#collection" class="hover:text-white transition-colors">Craft</a>
+      <a href="#platter-ring" class="hover:text-white transition-colors">Build</a>
+      <a href="#experience" class="hover:text-white transition-colors">Experience</a>
+    </nav>
+
+    <!-- Right: Reserve Button -->
+    <button
+      data-open-reserve
+      class="px-5 py-2.5 rounded-full text-[11px] font-medium tracking-[0.22em] uppercase border border-white/30 text-white hover:bg-white hover:text-black transition-all duration-300"
+    >
+      Reserve
+    </button>
+  </header>
+
+  <!-- 2. FULL-BLEED DYNAMIC HERO SHOWCASE (6 THEMES) -->
+  <section id="hero" class="hero-bg relative min-h-screen w-full flex flex-col justify-between pt-24 pb-8 px-5 sm:px-8 lg:px-12 overflow-hidden">
+    <!-- Subtle radial vignette -->
+    <div class="absolute inset-0 pointer-events-none bg-gradient-to-t from-black/55 via-transparent to-black/30"></div>
+
+    <!-- Centerpiece Stage (Interactive Drag Area) -->
+    <div id="heroDragStage" class="plates-stage relative flex-1 flex items-center justify-center w-full max-w-[1440px] mx-auto my-auto select-none">
+
+      <!-- Giant Condensed Watermark Word BEHIND Plates -->
+      <div class="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden -translate-y-8 sm:-translate-y-10">
+        <h1 id="bgWatermark" class="watermark-word text-[23vw] sm:text-[20vw] lg:text-[17vw] uppercase whitespace-nowrap">
+          SALMON
+        </h1>
+      </div>
+
+      <!-- Floating Garnish Parallax Layer -->
+      <div id="garnishLayer" class="absolute inset-0 pointer-events-none z-20">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- Three Overlapping Dark Matte Ceramic Plates -->
+      <div id="platesParallax" class="relative z-10 w-full flex items-center justify-center -translate-y-4 sm:-translate-y-6">
+        <!-- Left Flanking Plate -->
+        <div id="plateLeftWrap" class="hidden sm:block w-[180px] h-[180px] md:w-[230px] md:h-[230px] lg:w-[270px] lg:h-[270px] -mr-14 md:-mr-20 translate-y-6 -rotate-6 plate-drop swap-fade transition-transform duration-700">
+          <div id="plateLeft" class="w-full h-full"></div>
+        </div>
+
+        <!-- Center Hero Plate -->
+        <div id="plateCenterWrap" class="relative z-20 w-[290px] h-[290px] sm:w-[340px] sm:h-[340px] md:w-[400px] md:h-[400px] lg:w-[450px] lg:h-[450px] plate-drop swap-fade transition-transform duration-700">
+          <div id="plateCenter" class="w-full h-full"></div>
+        </div>
+
+        <!-- Right Flanking Plate -->
+        <div id="plateRightWrap" class="hidden sm:block w-[180px] h-[180px] md:w-[230px] md:h-[230px] lg:w-[270px] lg:h-[270px] -ml-14 md:-ml-20 translate-y-6 rotate-6 plate-drop swap-fade transition-transform duration-700">
+          <div id="plateRight" class="w-full h-full"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Bar: Copy on Left + Controls on Right -->
+    <div class="relative z-30 w-full max-w-[1440px] mx-auto flex flex-col lg:flex-row lg:items-end justify-between gap-8 pt-2">
+      <!-- Bottom Left Editorial Copy -->
+      <div id="heroCopy" class="swap-fade max-w-md">
+        <div class="flex items-center gap-3 mb-2">
+          <span id="heroEyebrow" class="text-[11px] font-medium tracking-[0.26em] uppercase text-white/85">
+            01 — SIGNATURE NIGIRI
+          </span>
+          <span class="w-8 h-[1px] bg-white/30"></span>
+        </div>
+
+        <h2 id="heroHeadline" class="font-display text-4xl sm:text-5xl lg:text-[3.4rem] leading-[0.94] uppercase tracking-wide text-white">
+          FRESHNESS IN EVERY BITE.
+        </h2>
+
+        <p id="heroDesc" class="mt-3 text-xs sm:text-sm leading-relaxed text-white/75 font-light max-w-sm">
+          Hand-pressed warm akazu shari layered with buttery Hokkaido king salmon, brushed nikiri soy, and bright yuzu zest.
+        </p>
+
+        <div class="mt-5 flex flex-wrap items-center gap-3">
+          <button
+            id="exploreDishBtn"
+            class="px-6 py-3 rounded-full bg-white text-black text-[11px] font-semibold tracking-[0.2em] uppercase hover:bg-accent hover:text-white transition-all duration-300 shadow-lg"
+          >
+            Explore Dish
+          </button>
+          <a
+            href="#platter-ring"
+            class="px-5 py-3 rounded-full border border-white/30 text-white text-[11px] font-medium tracking-[0.2em] uppercase hover:border-white transition-colors"
+          >
+            View Menu
+          </a>
+          <div class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-black/30 border border-white/15 text-[10px] tracking-[0.2em] uppercase text-white/75">
+            <span class="w-1.5 h-1.5 rounded-full bg-accent animate-pulse"></span>
+            <span>Drag to Explore</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Right Controls -->
+      <div class="flex flex-col items-start lg:items-end gap-4">
+        <div class="flex items-center gap-4">
+          <button
+            id="prevThemeBtn"
+            aria-label="Previous theme"
+            class="w-11 h-11 rounded-full border border-white/25 bg-black/25 backdrop-blur-sm flex items-center justify-center text-white hover:border-white hover:bg-white hover:text-black transition-all"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+
+          <span id="heroCounter" class="font-display text-2xl tracking-wider text-white min-w-[68px] text-center">
+            01 / 06
+          </span>
+
+          <button
+            id="nextThemeBtn"
+            aria-label="Next theme"
+            class="w-11 h-11 rounded-full border border-white/25 bg-black/25 backdrop-blur-sm flex items-center justify-center text-white hover:border-white hover:bg-white hover:text-black transition-all"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+
+        <!-- Dot Progress Indicator -->
+        <div id="dotNav" class="flex items-center gap-2.5">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. CINEMATIC DIVIDER SECTION ("寿司 — THE COLLECTION") -->
+  <section
+    id="collection"
+    class="relative py-28 sm:py-36 px-5 overflow-hidden border-t border-white/10"
+    style="background: radial-gradient(circle at 50% 45%, #3d2417 0%, #140d09 55%, #090707 100%);"
+  >
+    <div class="relative z-10 max-w-4xl mx-auto text-center">
+      <p class="text-[10px] sm:text-[11px] tracking-[0.42em] uppercase text-amber-200/70 mb-6">
+        Curated by Varun Amin
+      </p>
+
+      <div
+        class="font-jp font-light text-7xl sm:text-9xl lg:text-[11rem] leading-none text-amber-50 select-none"
+        style="text-shadow: 0 0 70px rgba(255, 166, 94, 0.35), 0 0 22px rgba(255, 198, 140, 0.25);"
+      >
+        寿司
+      </div>
+
+      <h2 class="mt-6 text-sm sm:text-lg tracking-[0.55em] uppercase text-white/90 font-light">
+        THE COLLECTION
+      </h2>
+
+      <p class="mt-6 font-jp text-xs sm:text-sm tracking-[0.25em] text-white/45">
+        一期一会 · 季節の恵みと職人の技
+      </p>
+    </div>
+  </section>
+
+  <!-- 4. INTERACTIVE CIRCULAR PLATTER RING SECTION ("EVERY BITE") -->
+  <section
+    id="platter-ring"
+    class="relative min-h-[760px] sm:min-h-[860px] w-full py-24 px-5 overflow-hidden border-t border-white/10 flex flex-col items-center justify-between"
+    style="background: radial-gradient(circle at 50% 52%, #1d1614 0%, #0a0808 75%);"
+  >
+    <div class="relative z-20 text-center">
+      <p class="text-[11px] tracking-[0.34em] uppercase text-accent mb-2">Interactive 3D Orbit</p>
+      <p class="text-xs sm:text-sm text-white/60">Drag left or right to rotate the ring — click any plate to explore its tasting notes.</p>
+    </div>
+
+    <!-- Giant Background Text + 3D Orbiting Ring -->
+    <div id="ringStage" class="ring-stage relative w-full max-w-[1200px] h-[440px] sm:h-[520px] flex items-center justify-center my-6 select-none">
+      <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <div class="font-display text-[17vw] sm:text-[14vw] lg:text-[12vw] uppercase tracking-wider text-white/[0.06] whitespace-nowrap">
+          EVERY BITE
+        </div>
+      </div>
+
+      <!-- 6 Circular Plates positioned in 3D Ellipse by JS -->
+      <div id="ringContainer" class="relative w-full h-full"></div>
+    </div>
+
+    <div class="relative z-20 flex items-center gap-4">
+      <button
+        id="ringPrevBtn"
+        class="px-5 py-2.5 rounded-full border border-white/20 text-[11px] tracking-[0.2em] uppercase text-white/80 hover:border-white hover:text-white transition-colors"
+      >
+        ← Rotate Left
+      </button>
+      <button
+        id="ringNextBtn"
+        class="px-5 py-2.5 rounded-full border border-white/20 text-[11px] tracking-[0.2em] uppercase text-white/80 hover:border-white hover:text-white transition-colors"
+      >
+        Rotate Right →
+      </button>
+    </div>
+  </section>
+
+  <!-- 5. CRAFT & EXPERIENCE FOOTER -->
+  <footer id="experience" class="relative py-20 px-5 sm:px-8 lg:px-12 border-t border-white/10 bg-[#080707]">
+    <div class="max-w-[1440px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-12">
+      <div class="md:col-span-5">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-7 h-7 rounded-full bg-accent flex items-center justify-center">
+            <div class="w-2.5 h-2.5 rounded-full bg-white"></div>
+          </div>
+          <span class="text-sm font-semibold tracking-[0.28em] uppercase text-white">SUSHI VERSE</span>
+        </div>
+        <p class="text-sm leading-relaxed text-white/60 max-w-sm">
+          An interactive editorial celebration of Japanese omakase craft — precision, seasonality, and quiet hospitality curated for the digital stage.
+        </p>
+      </div>
+
+      <div class="md:col-span-3 space-y-2.5 text-sm text-white/60">
+        <h4 class="text-[10px] tracking-[0.26em] uppercase text-white/40 mb-4">Seatings</h4>
+        <p>Tue – Sun · 6:30 PM &amp; 9:00 PM</p>
+        <p>Monday · Closed</p>
+      </div>
+
+      <div class="md:col-span-4 space-y-3 text-sm text-white/60">
+        <h4 class="text-[10px] tracking-[0.26em] uppercase text-white/40 mb-4">Experience</h4>
+        <p>Private 12-Seat Omakase Counter</p>
+        <button
+          data-open-reserve
+          class="mt-2 px-6 py-2.5 rounded-full border border-white/25 text-[11px] tracking-[0.2em] uppercase text-white hover:bg-white hover:text-black transition-all"
+        >
+          Reserve a Seat
+        </button>
+      </div>
+    </div>
+
+    <div class="max-w-[1440px] mx-auto mt-16 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] tracking-[0.18em] uppercase text-white/45">
+      <span>© 2026 SUSHI VERSE — Designed &amp; Curated by <strong class="text-white">VARUN AMIN</strong></span>
+      <span>Interactive Showcase</span>
+    </div>
+  </footer>
+
+  <!-- 6A. SLIDE-IN DISH DETAIL DRAWER -->
+  <div id="dishDrawer" class="drawer-backdrop fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm flex justify-end">
+    <div class="drawer-panel relative w-full max-w-md h-full bg-[#0E0B0B] border-l border-white/10 p-7 sm:p-9 overflow-y-auto flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between pb-5 border-b border-white/10">
+          <span id="drawerCode" class="text-xs tracking-[0.26em] text-accent uppercase font-semibold">01 / 06</span>
+          <button id="closeDrawerBtn" aria-label="Close drawer" class="w-9 h-9 rounded-full border border-white/15 flex items-center justify-center text-white/70 hover:text-white">
+            ✕
+          </button>
+        </div>
+
+        <div class="mt-7">
+          <div id="drawerWord" class="font-display text-5xl uppercase text-accent">SALMON</div>
+          <h3 id="drawerDish" class="text-2xl font-semibold text-white mt-2"></h3>
+          <p id="drawerNotes" class="mt-4 text-sm leading-relaxed text-white/70"></p>
+
+          <div class="mt-7 pt-5 border-t border-white/10">
+            <h4 class="text-[10px] tracking-[0.26em] uppercase text-white/45 mb-3">Ingredients</h4>
+            <ul id="drawerIngredients" class="space-y-2 text-sm text-white/80"></ul>
+          </div>
+
+          <div class="mt-7 pt-5 border-t border-white/10">
+            <h4 class="text-[10px] tracking-[0.26em] uppercase text-white/45 mb-2">Sake &amp; Tea Pairing</h4>
+            <p id="drawerPairing" class="text-sm text-white/75"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-7 mt-7 border-t border-white/10 space-y-3">
+        <button
+          id="drawerSwitchThemeBtn"
+          class="w-full py-3.5 rounded-full bg-white text-black text-xs font-semibold tracking-[0.2em] uppercase hover:bg-accent hover:text-white transition-colors"
+        >
+          Switch to This Theme
+        </button>
+        <button
+          id="drawerReserveBtn"
+          class="w-full py-3.5 rounded-full border border-white/25 text-white text-xs font-medium tracking-[0.2em] uppercase hover:border-white transition-colors"
+        >
+          Reserve Omakase
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6B. OMAKASE RESERVATION MODAL -->
+  <div id="reserveModal" class="modal-backdrop fixed inset-0 z-[80] bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="modal-panel relative w-full max-w-md rounded-2xl bg-[#110D0D] border border-white/15 p-7 sm:p-8 shadow-2xl">
+      <button id="closeReserveBtn" aria-label="Close modal" class="absolute top-5 right-5 w-9 h-9 rounded-full border border-white/15 flex items-center justify-center text-white/60 hover:text-white">
+        ✕
+      </button>
+
+      <div id="reserveFormView">
+        <p class="text-[10px] tracking-[0.26em] uppercase text-accent mb-2">VARUN AMIN • Omakase Counter</p>
+        <h3 class="font-display text-4xl uppercase text-white">Reserve a Table</h3>
+        <p class="text-xs text-white/55 mt-1 mb-6">Demo booking experience for the 12-seat counter.</p>
+
+        <form id="reserveForm" class="space-y-4">
+          <div>
+            <label class="block text-[10px] tracking-[0.22em] uppercase text-white/50 mb-1.5">Full Name</label>
+            <input id="resName" type="text" required placeholder="Varun Amin" class="w-full rounded-xl bg-white/5 border border-white/15 px-4 py-3 text-sm text-white placeholder-white/30 focus:outline-none focus:border-accent" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[10px] tracking-[0.22em] uppercase text-white/50 mb-1.5">Guests</label>
+              <select id="resGuests" class="w-full rounded-xl bg-[#1A1515] border border-white/15 px-4 py-3 text-sm text-white focus:outline-none focus:border-accent">
+                <option value="1">1 Guest</option>
+                <option value="2" selected>2 Guests</option>
+                <option value="4">4 Guests</option>
+                <option value="6">6 Guests</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] tracking-[0.22em] uppercase text-white/50 mb-1.5">Seating</label>
+              <select id="resTime" class="w-full rounded-xl bg-[#1A1515] border border-white/15 px-4 py-3 text-sm text-white focus:outline-none focus:border-accent">
+                <option value="6:30 PM">6:30 PM</option>
+                <option value="9:00 PM">9:00 PM</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] tracking-[0.22em] uppercase text-white/50 mb-1.5">Date</label>
+            <input id="resDate" type="date" required class="w-full rounded-xl bg-white/5 border border-white/15 px-4 py-3 text-sm text-white focus:outline-none focus:border-accent [color-scheme:dark]" />
+          </div>
+          <button type="submit" class="w-full mt-2 py-3.5 rounded-full bg-accent text-white text-xs font-semibold tracking-[0.22em] uppercase hover:opacity-90 transition-opacity">
+            Confirm Reservation
+          </button>
+        </form>
+      </div>
+
+      <div id="reserveSuccessView" class="hidden text-center py-4">
+        <div class="w-14 h-14 rounded-full bg-accent/20 border border-accent flex items-center justify-center mx-auto mb-5 text-accent text-2xl">
+          ✓
+        </div>
+        <p class="text-[10px] tracking-[0.26em] uppercase text-accent mb-2">Reservation Confirmed</p>
+        <h3 class="font-display text-4xl uppercase text-white">We Await You</h3>
+        <p id="reserveSummary" class="mt-4 text-sm text-white/70 leading-relaxed"></p>
+        <button id="doneReserveBtn" class="mt-7 px-8 py-3 rounded-full border border-white/25 text-xs tracking-[0.2em] uppercase text-white hover:bg-white hover:text-black transition-all">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. THEME DATA (6 Exact Themes)
+    // =========================================================================
+    const THEMES = [
+      {
+        id: '01',
+        word: 'SALMON',
+        eyebrow: '01 — SIGNATURE NIGIRI',
+        headline: 'FRESHNESS IN EVERY BITE.',
+        dish: 'Hokkaido King Salmon Nigiri',
+        desc: 'Hand-pressed warm akazu shari layered with buttery king salmon, white marbling, and a delicate yuzu glaze.',
+        accent: '#ff6a3d',
+        bgCenter: '#9c3515',
+        bgEdge: '#150805',
+        ingredients: ['Wild Hokkaido King Salmon', 'Aged Akazu Shari Rice', 'Fresh Yuzu Zest', 'Nikiri Soy Brushing', 'Micro Scallion'],
+        pairing: 'Junmai Daiginjo — crisp orchard notes with a silky finish.'
+      },
+      {
+        id: '02',
+        word: 'EMERALD',
+        eyebrow: '02 — BOTANICAL MAKI',
+        headline: 'BOTANICAL PRECISION.',
+        dish: 'Emerald Avocado Dragon Roll',
+        desc: 'Velvety avocado ribbons wrapped over crisp cucumber, Kyoto shiso leaf, and freshly grated Izu wasabi root.',
+        accent: '#2dd4bf',
+        bgCenter: '#0f5c4a',
+        bgEdge: '#04120f',
+        ingredients: ['Ripe Hass Avocado', 'Kyoto Green Shiso', 'Japanese Kyuri Cucumber', 'Fresh Grated Wasabi', 'Toasted White Sesame'],
+        pairing: 'Cold-steeped Uji Gyokuro green tea or dry sparkling sake.'
+      },
+      {
+        id: '03',
+        word: 'GOLD',
+        eyebrow: '03 — TEMPURA CRUNCH',
+        headline: 'GILDED PERFECTION.',
+        dish: 'Golden Prawn Tempura Roll',
+        desc: 'Crisp tiger prawn tempura glazed with aged tare, yuzu kosho aioli, and shimmering edible gold flakes.',
+        accent: '#f5b942',
+        bgCenter: '#875b10',
+        bgEdge: '#140e04',
+        ingredients: ['Tiger Prawn Tempura', '24k Kanazawa Gold Flake', 'Sweet Tare Glaze', 'Yuzu Kosho Aioli', 'Crispy Tenkasu'],
+        pairing: 'Aged Koshu sake with warm toasted honey and almond notes.'
+      },
+      {
+        id: '04',
+        word: 'MIDNIGHT',
+        eyebrow: '04 — CAVIAR EDITION',
+        headline: 'DARKNESS NEVER TASTED BETTER.',
+        dish: 'Black Sesame & Caviar Roll',
+        desc: 'Charcoal-dusted nori enclosing silky bluefin otoro, black garlic emulsion, and glossy Ossetra caviar pearls.',
+        accent: '#5eead4',
+        bgCenter: '#0f363c',
+        bgEdge: '#05080b',
+        ingredients: ['Black Sesame & Charcoal Nori', 'Bluefin Otoro Belly', 'Ossetra Caviar', '40-Day Black Garlic Emulsion', 'Chive Blossoms'],
+        pairing: 'Chilled Yamahai Junmai with deep savory structure.'
+      },
+      {
+        id: '05',
+        word: 'TOKYO',
+        eyebrow: '05 — OMAKASE PLATTER',
+        headline: 'THE ESSENCE OF JAPAN.',
+        dish: 'Chef’s Tokyo Sashimi Selection',
+        desc: 'A curated seasonal progression of hamachi, bluefin akami, and salmon cuts presented on matte Bizen ceramics.',
+        accent: '#ef4444',
+        bgCenter: '#8a1616',
+        bgEdge: '#120404',
+        ingredients: ['Bluefin Akami', 'Winter Hamachi', 'King Salmon Belly', 'Pickled Ginger Petals', 'Shiro White Ponzu'],
+        pairing: 'Floral Rosé Champagne or sparkling Yuzu sake.'
+      },
+      {
+        id: '06',
+        word: 'CRIMSON',
+        eyebrow: '06 — SPICY TUNA',
+        headline: 'FIRE & UMAMI.',
+        dish: 'Crimson Spicy Tuna Tataki',
+        desc: 'Flame-kissed ruby bluefin folded with fermented chili rayu, toasted sesame, and aromatic charred scallion oil.',
+        accent: '#e11d48',
+        bgCenter: '#6d1026',
+        bgEdge: '#0e0406',
+        ingredients: ['Ruby Bluefin Tuna', 'Fermented Chili Rayu', 'Toasted Black Sesame', 'Charred Scallion Oil', 'Crisp Shallots'],
+        pairing: 'Bold Kimoto-style sake with clean mineral spice.'
+      }
+    ];
+
+    // =========================================================================
+    // 2. REALISTIC SVG/CSS OVERHEAD SUSHI PLATE GENERATOR
+    // =========================================================================
+    function createPlateSVG(typeIndex, accent) {
+      const id = `p${typeIndex}-${Math.floor(Math.random() * 10000)}`;
+      let art = '';
+
+      switch (typeIndex % 6) {
+        case 0: // Salmon Nigiri with white marbling
+          art = `
+            <g transform="translate(0,-6)">
+              <g transform="translate(88,162) rotate(-18)">
+                <rect x="0" y="18" width="138" height="54" rx="26" fill="#F0EAE0"/>
+                <path d="M-4,24 C14,-6 122,-8 142,24 C144,44 128,58 98,56 C62,54 28,58 6,50 Z" fill="url(#sal-${id})"/>
+                <path d="M18,16 Q42,32 66,14 M52,16 Q78,34 102,16 M86,18 Q108,32 126,20" stroke="#FFE8DC" stroke-width="3.6" stroke-linecap="round" fill="none" opacity="0.65"/>
+                <path d="M16,28 Q64,46 118,28" stroke="#FFFFFF" stroke-width="2" opacity="0.28" fill="none"/>
+                <circle cx="48" cy="18" r="2.8" fill="#FFF3A1"/>
+                <circle cx="92" cy="24" r="2.4" fill="#6EE7B7"/>
+              </g>
+              <g transform="translate(158,218) rotate(14)">
+                <rect x="0" y="18" width="138" height="54" rx="26" fill="#EFE8DD"/>
+                <path d="M-4,24 C14,-6 122,-8 142,24 C144,44 128,58 98,56 C62,54 28,58 6,50 Z" fill="url(#sal-${id})"/>
+                <path d="M18,16 Q42,32 66,14 M52,16 Q78,34 102,16 M86,18 Q108,32 126,20" stroke="#FFE8DC" stroke-width="3.6" stroke-linecap="round" fill="none" opacity="0.65"/>
+                <circle cx="68" cy="18" r="2.8" fill="#FFF3A1"/>
+                <circle cx="102" cy="24" r="2.4" fill="#6EE7B7"/>
+              </g>
+            </g>`;
+          break;
+        case 1: // Emerald Dragon / Avocado Maki Rolls
+          art = `
+            <g transform="translate(200,200)">
+              ${[-92,-46,0,46,92].map((x, i) => `
+                <g transform="translate(${x}, ${Math.sin(i * 0.9) * 16}) rotate(${(i - 2) * 8})">
+                  <circle r="29" fill="#13261F" stroke="#2DD4BF" stroke-width="2.5"/>
+                  <circle r="23" fill="#EAE4DA"/>
+                  <circle r="13" fill="#10B981"/>
+                  <circle r="6" fill="#FDE68A"/>
+                  <circle cx="-8" cy="-8" r="2" fill="#FFF" opacity="0.8"/>
+                </g>`).join('')}
+              <path d="M-24,-62 Q0,-92 26,-62 Q0,-46 -24,-62 Z" fill="#10B981" opacity="0.9"/>
+            </g>`;
+          break;
+        case 2: // Golden Tempura Prawn Rolls
+          art = `
+            <g transform="translate(200,200)">
+              ${[[-62,-22,-18],[0,0,0],[62,22,18]].map(([x,y,r]) => `
+                <g transform="translate(${x},${y}) rotate(${r})">
+                  <rect x="-34" y="-54" width="68" height="108" rx="22" fill="#1A150E" stroke="#F5B942" stroke-width="2"/>
+                  <rect x="-26" y="-44" width="52" height="88" rx="16" fill="#F0E9DC"/>
+                  <ellipse cx="0" cy="-6" rx="18" ry="26" fill="url(#gold-${id})"/>
+                  <path d="M-12,-24 Q0,-10 12,-24 M-10,8 Q0,20 10,8" stroke="#FFF4C2" stroke-width="2.4" fill="none"/>
+                  <circle cx="-8" cy="-32" r="2.6" fill="#FDE047"/>
+                  <circle cx="10" cy="30" r="2.2" fill="#F59E0B"/>
+                </g>`).join('')}
+            </g>`;
+          break;
+        case 3: // Midnight Black Sesame / Caviar Rolls
+          art = `
+            <g transform="translate(200,200)">
+              <circle r="86" fill="#11161C" stroke="#5EEAD4" stroke-width="2" opacity="0.8"/>
+              <circle r="72" fill="#1A222C"/>
+              ${Array.from({length: 20}).map((_, i) => {
+                const a = (i / 20) * Math.PI * 2;
+                const r = i % 2 === 0 ? 44 : 26;
+                return `<circle cx="${(Math.cos(a) * r).toFixed(1)}" cy="${(Math.sin(a) * r).toFixed(1)}" r="5.2" fill="#0B0F14" stroke="#99F6E4" stroke-width="1"/>`;
+              }).join('')}
+              <circle r="12" fill="#0A0D12" stroke="#5EEAD4" stroke-width="1.5"/>
+              <circle cx="-3" cy="-3" r="2.5" fill="#FFFFFF" opacity="0.7"/>
+            </g>`;
+          break;
+        case 4: // Tokyo Sashimi Platter
+          art = `
+            <g transform="translate(200,210)">
+              ${[-46,-16,16,46].map((deg, i) => {
+                const colors = ['#F87171', '#FCA5A5', '#FB923C', '#EF4444'];
+                return `
+                  <g transform="rotate(${deg}) translate(0,-40)">
+                    <ellipse rx="24" ry="62" fill="${colors[i]}" opacity="0.95"/>
+                    <path d="M-8,-32 Q4,0 -6,28" stroke="#FFFFFF" stroke-width="2" opacity="0.38" fill="none"/>
+                  </g>`;
+              }).join('')}
+              <circle cx="0" cy="14" r="14" fill="#FECACA" opacity="0.9"/>
+              <circle cx="-4" cy="10" r="3.5" fill="#FFFFFF"/>
+            </g>`;
+          break;
+        default: // Crimson Spicy Tuna
+          art = `
+            <g transform="translate(200,200)">
+              ${[[-48,-14,-16],[0,0,0],[48,14,16]].map(([x,y,r]) => `
+                <g transform="translate(${x},${y}) rotate(${r})">
+                  <rect x="-34" y="-56" width="68" height="112" rx="20" fill="url(#crim-${id})"/>
+                  <path d="M-20,-26 Q0,-16 20,-26 M-20,0 Q0,10 20,0 M-18,26 Q0,36 18,26" stroke="#FECDD3" stroke-width="2" opacity="0.35" fill="none"/>
+                  <circle cx="0" cy="-12" r="5" fill="#881337"/>
+                  <circle cx="0" cy="-13" r="2" fill="#FDA4AF"/>
+                </g>`).join('')}
+            </g>`;
+          break;
+      }
+
+      return `
+        <svg viewBox="0 0 400 400" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="rim-${id}" cx="32%" cy="26%" r="74%">
+              <stop offset="0%" stop-color="#383232"/>
+              <stop offset="48%" stop-color="#191616"/>
+              <stop offset="100%" stop-color="#080707"/>
+            </radialGradient>
+            <radialGradient id="well-${id}" cx="50%" cy="42%" r="62%">
+              <stop offset="0%" stop-color="#221E1E"/>
+              <stop offset="100%" stop-color="#0C0A0A"/>
+            </radialGradient>
+            <linearGradient id="sal-${id}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FF9675"/>
+              <stop offset="55%" stop-color="#FF6A3D"/>
+              <stop offset="100%" stop-color="#D1401B"/>
+            </linearGradient>
+            <linearGradient id="gold-${id}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FDE68A"/>
+              <stop offset="55%" stop-color="#F59E0B"/>
+              <stop offset="100%" stop-color="#B45309"/>
+            </linearGradient>
+            <linearGradient id="crim-${id}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FB7185"/>
+              <stop offset="50%" stop-color="#E11D48"/>
+              <stop offset="100%" stop-color="#881337"/>
+            </linearGradient>
+          </defs>
+          <circle cx="200" cy="200" r="190" fill="url(#rim-${id})" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
+          <circle cx="200" cy="200" r="176" fill="none" stroke="${accent}" stroke-width="1" opacity="0.38"/>
+          <circle cx="200" cy="200" r="148" fill="url(#well-${id})" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+          <path d="M 68 128 A 148 148 0 0 1 312 102" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2" stroke-linecap="round"/>
+          ${art}
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 3. FLOATING GARNISH PARTICLES
+    // =========================================================================
+    function renderGarnishes(accent) {
+      const layer = document.getElementById('garnishLayer');
+      const items = [
+        { x: '16%', y: '22%', s: 14, c: accent, shape: 'circle', cls: 'float-anim', d: 0.9 },
+        { x: '82%', y: '20%', s: 18, c: '#34d399', shape: 'leaf', cls: 'float-anim-delay', d: 1.2 },
+        { x: '12%', y: '62%', s: 10, c: '#fde68a', shape: 'circle', cls: 'float-anim-delay', d: 0.7 },
+        { x: '86%', y: '58%', s: 12, c: accent, shape: 'dot', cls: 'float-anim', d: 1.4 },
+        { x: '26%', y: '16%', s: 8, c: '#ffffff', shape: 'dot', cls: 'float-anim', d: 0.6 },
+        { x: '74%', y: '72%', s: 16, c: '#fb7185', shape: 'leaf', cls: 'float-anim-delay', d: 1.0 },
+        { x: '34%', y: '74%', s: 9, c: accent, shape: 'circle', cls: 'float-anim', d: 0.8 },
+        { x: '68%', y: '15%', s: 7, c: '#fde047', shape: 'dot', cls: 'float-anim-delay', d: 1.1 }
+      ];
+
+      layer.innerHTML = items.map(it => {
+        const inner = it.shape === 'leaf'
+          ? `<svg width="${it.s}" height="${it.s}" viewBox="0 0 24 24"><path d="M12 2C6 6 4 14 12 22c8-8 6-16 0-20z" fill="${it.c}" opacity="0.85"/></svg>`
+          : `<div style="width:${it.s}px;height:${it.s}px;border-radius:999px;background:${it.c};opacity:${it.shape === 'dot' ? 0.6 : 0.85};box-shadow:0 0 14px ${it.c};"></div>`;
+        return `<div data-depth="${it.d}" class="garnish-item absolute ${it.cls}" style="left:${it.x};top:${it.y};">${inner}</div>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 4. HERO STATE & THEME SWITCHING
+    // =========================================================================
+    let activeIdx = 0;
+    let switching = false;
+
+    const root = document.documentElement.style;
+    const bgWatermark = document.getElementById('bgWatermark');
+    const heroEyebrow = document.getElementById('heroEyebrow');
+    const heroHeadline = document.getElementById('heroHeadline');
+    const heroDesc = document.getElementById('heroDesc');
+    const heroCounter = document.getElementById('heroCounter');
+    const heroCopy = document.getElementById('heroCopy');
+    const plateLeft = document.getElementById('plateLeft');
+    const plateCenter = document.getElementById('plateCenter');
+    const plateRight = document.getElementById('plateRight');
+    const plateLeftWrap = document.getElementById('plateLeftWrap');
+    const plateCenterWrap = document.getElementById('plateCenterWrap');
+    const plateRightWrap = document.getElementById('plateRightWrap');
+    const dotNav = document.getElementById('dotNav');
+
+    function renderDots() {
+      dotNav.innerHTML = THEMES.map((t, i) => `
+        <button
+          data-dot="${i}"
+          aria-label="Switch to ${t.word}"
+          class="h-1.5 rounded-full transition-all duration-400 ${i === activeIdx ? 'w-8 bg-white' : 'w-2 bg-white/30 hover:bg-white/60'}"
+        ></button>
+      `).join('');
+      dotNav.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => setTheme(Number(btn.dataset.dot)));
+      });
+    }
+
+    function setTheme(nextIdx) {
+      const target = (nextIdx + THEMES.length) % THEMES.length;
+      if (switching) return;
+      if (target === activeIdx && plateCenter.innerHTML !== '') return;
+
+      switching = true;
+      const t = THEMES[target];
+      const leftIdx = (target - 1 + THEMES.length) % THEMES.length;
+      const rightIdx = (target + 1) % THEMES.length;
+
+      bgWatermark.classList.add('switching');
+      heroCopy.classList.add('switching');
+      plateLeftWrap.classList.add('switching');
+      plateCenterWrap.classList.add('switching');
+      plateRightWrap.classList.add('switching');
+
+      root.setProperty('--accent', t.accent);
+      root.setProperty('--bg-center', t.bgCenter);
+      root.setProperty('--bg-edge', t.bgEdge);
+      root.setProperty('--bg-solid', t.bgEdge);
+
+      setTimeout(() => {
+        activeIdx = target;
+        bgWatermark.textContent = t.word;
+        heroEyebrow.textContent = t.eyebrow;
+        heroHeadline.textContent = t.headline;
+        heroDesc.textContent = t.desc;
+        heroCounter.textContent = `${t.id} / 06`;
+
+        plateLeft.innerHTML = createPlateSVG(leftIdx, THEMES[leftIdx].accent);
+        plateCenter.innerHTML = createPlateSVG(target, t.accent);
+        plateRight.innerHTML = createPlateSVG(rightIdx, THEMES[rightIdx].accent);
+
+        renderGarnishes(t.accent);
+        renderDots();
+
+        bgWatermark.classList.remove('switching');
+        heroCopy.classList.remove('switching');
+        plateLeftWrap.classList.remove('switching');
+        plateCenterWrap.classList.remove('switching');
+        plateRightWrap.classList.remove('switching');
+
+        switching = false;
+      }, 250);
+    }
+
+    document.getElementById('prevThemeBtn').addEventListener('click', () => setTheme(activeIdx - 1));
+    document.getElementById('nextThemeBtn').addEventListener('click', () => setTheme(activeIdx + 1));
+
+    // Hero horizontal drag / swipe
+    const heroDragStage = document.getElementById('heroDragStage');
+    let dragX = null;
+    heroDragStage.addEventListener('pointerdown', (e) => { dragX = e.clientX; });
+    window.addEventListener('pointerup', (e) => {
+      if (dragX === null) return;
+      const dx = e.clientX - dragX;
+      dragX = null;
+      if (dx < -45) setTheme(activeIdx + 1);
+      else if (dx > 45) setTheme(activeIdx - 1);
+    });
+
+    // Keyboard navigation
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeDrawer();
+        closeReserve();
+        return;
+      }
+      if (e.key === 'ArrowRight') setTheme(activeIdx + 1);
+      if (e.key === 'ArrowLeft') setTheme(activeIdx - 1);
+    });
+
+    // Mouse-move 3D parallax on garnishes & plates
+    window.addEventListener('mousemove', (e) => {
+      const nx = (e.clientX / window.innerWidth) - 0.5;
+      const ny = (e.clientY / window.innerHeight) - 0.5;
+      document.querySelectorAll('.garnish-item').forEach(el => {
+        const d = Number(el.dataset.depth || 1);
+        el.style.transform = `translate3d(${(nx * 36 * d).toFixed(1)}px, ${(ny * 28 * d).toFixed(1)}px, 0)`;
+      });
+      document.getElementById('platesParallax').style.transform =
+        `translate3d(${(nx * 14).toFixed(1)}px, ${(ny * 10 - 20).toFixed(1)}px, 0)`;
+    });
+
+    // =========================================================================
+    // 5. INTERACTIVE 3D ELLIPTICAL PLATTER RING ("EVERY BITE")
+    // =========================================================================
+    const ringContainer = document.getElementById('ringContainer');
+    const ringStage = document.getElementById('ringStage');
+    let ringAngle = 0;
+    let ringTarget = 0;
+    let ringDragging = false;
+    let ringStartX = 0;
+
+    // Create 6 ring plate items
+    THEMES.forEach((t, i) => {
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'ring-item flex flex-col items-center gap-2 focus:outline-none';
+      el.innerHTML = `
+        <div class="w-28 h-28 sm:w-40 sm:h-40 md:w-44 md:h-44 plate-drop">${createPlateSVG(i, t.accent)}</div>
+        <span class="text-[10px] tracking-[0.22em] uppercase text-white/80 font-medium">${t.id} ${t.word}</span>
+      `;
+      el.addEventListener('click', () => {
+        if (!ringDragging) {
+          setTheme(i);
+          openDrawer(i);
+        }
+      });
+      ringContainer.appendChild(el);
+    });
+
+    function updateRing() {
+      ringAngle += (ringTarget - ringAngle) * 0.08;
+      const items = ringContainer.children;
+      const isSmall = window.innerWidth < 640;
+      const rx = isSmall ? 140 : Math.min(390, window.innerWidth * 0.34);
+      const ry = isSmall ? 70 : 120;
+
+      for (let i = 0; i < items.length; i++) {
+        const theta = (i / items.length) * Math.PI * 2 + ringAngle;
+        const x = Math.sin(theta) * rx;
+        const y = Math.cos(theta) * ry;
+        const depth = (Math.cos(theta) + 1) / 2; // 0 (back) to 1 (front)
+        const scale = 0.58 + depth * 0.52;
+        const opacity = 0.38 + depth * 0.62;
+        const zIndex = Math.round(depth * 100);
+
+        items[i].style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(2)})`;
+        items[i].style.opacity = opacity.toFixed(2);
+        items[i].style.zIndex = zIndex;
+      }
+      requestAnimationFrame(updateRing);
+    }
+    requestAnimationFrame(updateRing);
+
+    ringStage.addEventListener('pointerdown', (e) => {
+      ringDragging = true;
+      ringStartX = e.clientX;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!ringDragging) return;
+      const dx = e.clientX - ringStartX;
+      ringStartX = e.clientX;
+      ringTarget += dx * 0.006;
+    });
+    window.addEventListener('pointerup', () => {
+      setTimeout(() => { ringDragging = false; }, 20);
+    });
+
+    document.getElementById('ringPrevBtn').addEventListener('click', () => { ringTarget -= Math.PI / 3; });
+    document.getElementById('ringNextBtn').addEventListener('click', () => { ringTarget += Math.PI / 3; });
+
+    // =========================================================================
+    // 6. DISH DETAIL DRAWER
+    // =========================================================================
+    const dishDrawer = document.getElementById('dishDrawer');
+    let drawerThemeIdx = 0;
+
+    function openDrawer(idx = activeIdx) {
+      drawerThemeIdx = idx;
+      const t = THEMES[idx];
+      document.getElementById('drawerCode').textContent = `${t.id} / 06`;
+      document.getElementById('drawerWord').textContent = t.word;
+      document.getElementById('drawerDish').textContent = t.dish;
+      document.getElementById('drawerNotes').textContent = t.desc;
+      document.getElementById('drawerPairing').textContent = t.pairing;
+      document.getElementById('drawerIngredients').innerHTML = t.ingredients
+        .map(item => `<li class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-accent"></span><span>${item}</span></li>`)
+        .join('');
+      dishDrawer.classList.add('open');
+    }
+
+    function closeDrawer() {
+      dishDrawer.classList.remove('open');
+    }
+
+    document.getElementById('exploreDishBtn').addEventListener('click', () => openDrawer(activeIdx));
+    document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+    dishDrawer.addEventListener('click', (e) => { if (e.target === dishDrawer) closeDrawer(); });
+    document.getElementById('drawerSwitchThemeBtn').addEventListener('click', () => {
+      setTheme(drawerThemeIdx);
+      closeDrawer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    document.getElementById('drawerReserveBtn').addEventListener('click', () => {
+      closeDrawer();
+      openReserve();
+    });
+
+    // =========================================================================
+    // 7. OMAKASE RESERVATION MODAL
+    // =========================================================================
+    const reserveModal = document.getElementById('reserveModal');
+    const reserveFormView = document.getElementById('reserveFormView');
+    const reserveSuccessView = document.getElementById('reserveSuccessView');
+
+    function openReserve() {
+      reserveFormView.classList.remove('hidden');
+      reserveSuccessView.classList.add('hidden');
+      reserveModal.classList.add('open');
+    }
+    function closeReserve() {
+      reserveModal.classList.remove('open');
+    }
+
+    document.querySelectorAll('[data-open-reserve]').forEach(b => b.addEventListener('click', openReserve));
+    document.getElementById('closeReserveBtn').addEventListener('click', closeReserve);
+    document.getElementById('doneReserveBtn').addEventListener('click', closeReserve);
+    reserveModal.addEventListener('click', (e) => { if (e.target === reserveModal) closeReserve(); });
+
+    document.getElementById('resDate').value = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+
+    document.getElementById('reserveForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('resName').value.trim();
+      const guests = document.getElementById('resGuests').value;
+      const time = document.getElementById('resTime').value;
+      const date = document.getElementById('resDate').value;
+      document.getElementById('reserveSummary').innerHTML =
+        `Thank you, <strong class="text-white">${name}</strong>. Your table for <strong class="text-white">${guests}</strong> is confirmed for <strong class="text-white">${date}</strong> at <strong class="text-white">${time}</strong>.`;
+      reserveFormView.classList.add('hidden');
+      reserveSuccessView.classList.remove('hidden');
+    });
+
+    // Initialize Theme 01
+    setTheme(0);
+  </script>
+</body>
+</html>
